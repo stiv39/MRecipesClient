@@ -1,5 +1,4 @@
-import { Article } from "../../services/articleService/types"
-
 export type NavigationBarProps = {
-    articles: Article[]
-  }
+  // Light text for the green top of the home page
+  onDark?: boolean
+}

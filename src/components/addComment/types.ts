@@ -1,1 +1,1 @@
-export type AddCommentProps = { id: string; articleId: string }
+export type AddCommentProps = { articleId: string }

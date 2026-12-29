@@ -1,6 +1,207 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
 
-body {
-    font-family: 'Roboto';
+  --color-paper: #fbfcfa;
+  --color-ink: #14241d;
+  --color-muted: #52615a;
+  --color-line: #d9e2db;
+  --color-edge: #8fa096;
+  --color-leaf: #12392b;
+  --color-leaf-line: #5e7d70;
+  --color-mint: #e9f1ea;
+  --color-tomato: #c2321a;
+  --color-saffron: #f7b538;
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-saffron);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1248px;
+    margin-inline: auto;
+    padding-inline: clamp(20px, 4vw, 48px);
+  }
+
+  .title-xl,
+  .title-lg,
+  .title-md,
+  .title-sm {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .title-xl {
+    font-size: clamp(38px, 4.8vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .title-lg {
+    font-size: clamp(32px, 3.6vw, 44px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .title-md {
+    font-size: clamp(28px, 3vw, 38px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .title-sm {
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    transition: background-color 0.15s;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--color-leaf);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #1c5140;
+  }
+
+  .btn-accent {
+    background: var(--color-saffron);
+    color: var(--color-ink);
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background: #ffc65a;
+  }
+
+  .btn-danger {
+    background: var(--color-tomato);
+    color: #fff;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    background: #a32813;
+  }
+
+  .btn-outline {
+    border-color: #a9b8ae;
+    color: var(--color-ink);
+  }
+
+  .btn-outline:hover:not(:disabled) {
+    background: var(--color-mint);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #a9b8ae;
+    border-radius: 22px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color 0.15s;
+  }
+
+  .chip:hover {
+    background: var(--color-mint);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--color-leaf);
+    border-color: var(--color-leaf);
+    color: #fff;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 50px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-edge);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .field::placeholder {
+    color: #66756d;
+  }
+
+  .field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+    gap: 40px 28px;
+  }
+
+  /* The policy is plain text, so its elements are styled from here */
+  .legal h2 {
+    margin-top: 44px;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    scroll-margin-top: 24px;
+  }
+
+  .legal p {
+    margin-top: 14px;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .legal a {
+    text-decoration: underline;
+  }
 }

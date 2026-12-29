@@ -1,21 +1,15 @@
 import { Button, CircularProgress, Grid, Typography } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
 import { ArticleCard } from '../components'
 import useArticles from '../hooks/useArticles'
 import useCategories from '../hooks/useCategories'
 import useArticleStore from '../store/store'
 
 export const HomePage: React.FC = () => {
-  const navigate = useNavigate()
   const query = useArticleStore((s) => s.articleQuery)
   const tags = useArticleStore((s) => s.articleQuery.tags)
   const setTags = useArticleStore((s) => s.setTags)
   const { data: articles, isLoading } = useArticles(query!)
   const { data: categories } = useCategories()
-
-  const handleArticleSelection = (id: string) => {
-    navigate(`/articles/${id}`)
-  }
 
   const handleSetTag = (tag: string) => {
     if (tags.includes(tag)) {
@@ -65,15 +59,10 @@ export const HomePage: React.FC = () => {
           <Grid container spacing={2} justifyContent="center">
             {articles?.map((article) => (
               <Grid item xs={12} sm={6} md={3} lg={3} xl={3} key={article.id + article.title}>
-                <ArticleCard
-                  key={article.id}
-                  article={article}
-                  imgUrl={`data:image/jpeg;base64,${article.image}`}
-                  handleClickAction={handleArticleSelection}
-                />
+                <ArticleCard key={article.id} article={article} />
               </Grid>
             ))}
-            {articles.length === 0 && <Typography marginTop={20}>No articles found</Typography>}
+            {articles?.length === 0 && <Typography marginTop={20}>No articles found</Typography>}
           </Grid>
         )}
       </>

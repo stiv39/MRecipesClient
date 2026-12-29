@@ -1,62 +1,30 @@
 import React from 'react'
+import { Link } from 'react-router-dom'
+import { Skeleton } from '@mui/material'
 import { ArticleCardProps } from './types'
-import { Card, CardContent, CardMedia, Typography } from '@mui/material'
+import { RecipeImage } from '../recipeImage'
 
-export const ArticleCard: React.FC<ArticleCardProps> = ({
-  article: { title, id },
-  imgUrl,
-  handleClickAction,
-}: ArticleCardProps) => {
-  return (
-    <Card
-      style={{
-        maxWidth: 350,
-        margin: 10,
-        minHeight: 300,
-        border: '5px solid transparent',
-        borderRadius: '20px',
-        background: 'white',
-        cursor: 'pointer',
-      }}
-    >
-      {/* <CardHeader
-        avatar={
-          <Avatar sx={{ bgcolor: red[500] }} aria-label="recipe">
-            {author.substring(0, 1)}
-          </Avatar>
-        }
-        action={
-          <IconButton aria-label="settings">
-            <MoreVertIcon />
-          </IconButton>
-        }
-        title={category}
-        // subheader="September 14, 2016"
-      /> */}
-      <CardMedia
-        component="img"
-        height="194"
-        image={imgUrl}
-        alt="dish"
-        onClick={() => handleClickAction(id)}
-        sx={{ cursor: 'pointer' }}
+export const ArticleCard: React.FC<ArticleCardProps> = ({ article: { id, title, image, tags } }) => (
+  <Link to={`/articles/${id}`} className="group flex flex-col gap-3.5">
+    <span className="block overflow-hidden rounded-[14px]">
+      <RecipeImage
+        image={image}
+        alt=""
+        className="aspect-[4/3] w-full transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
       />
-      <CardContent sx={{ borderTop: '2px solid transparent' }}>
-        <Typography variant="h6" sx={{ cursor: 'pointer' }} onClick={() => handleClickAction(id)}>
-          <b>{title}</b>
-        </Typography>
-      </CardContent>
-      {/* <CardActions disableSpacing>
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
-          <IconButton aria-label="add to favorites">
-            <FavoriteIcon />
-          </IconButton>
-          <IconButton aria-label="share">
-            <ShareIcon />
-          </IconButton>
-          <IconButton style={{ float: 'right' }}>load more</IconButton>
-        </Box>
-      </CardActions> */}
-    </Card>
-  )
-}
+    </span>
+    <span className="flex flex-col gap-1">
+      <span className="font-display text-[21px] leading-tight font-semibold tracking-[-0.01em] text-balance group-hover:underline">
+        {title}
+      </span>
+      <span className="text-[15px] text-muted">{tags.join(', ')}</span>
+    </span>
+  </Link>
+)
+
+export const ArticleCardSkeleton: React.FC = () => (
+  <div aria-hidden className="flex flex-col gap-3.5">
+    <Skeleton variant="rounded" height="auto" sx={{ aspectRatio: '4 / 3', borderRadius: '14px' }} />
+    <Skeleton variant="text" width="70%" sx={{ fontSize: 21 }} />
+  </div>
+)

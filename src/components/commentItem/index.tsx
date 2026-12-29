@@ -1,26 +1,19 @@
 import React from 'react'
 import { CommentProps } from './types'
-import { Stack, Typography, Grid, Divider } from '@mui/material'
-import FaceIcon from '@mui/icons-material/Face'
+import { FormatDate } from '../../utils/utils'
 
-export const CommentItem: React.FC<CommentProps> = ({ text, name, date }) => {
-  return (
-    <Grid container marginTop={2}>
-      <Grid item xs={12} display={'flex'} justifyContent={'left'}>
-        <FaceIcon sx={{ fontSize: 50, paddingRight: 2 }} />
-        <Stack>
-          <Typography textAlign={'left'} fontWeight={'bold'}>
-            {name}
-          </Typography>
-          <Typography typography={'caption'} textAlign={'left'}>
-            {date}
-          </Typography>
-          <Typography textAlign={'left'}>{text}</Typography>
-        </Stack>
-      </Grid>
-      <Grid item xs={6} marginTop={2}>
-        <Divider />
-      </Grid>
-    </Grid>
-  )
-}
+export const CommentItem: React.FC<CommentProps> = ({ text, name, date }) => (
+  <li className="flex gap-3.5">
+    <span
+      aria-hidden
+      className="flex size-11 flex-none items-center justify-center rounded-full bg-saffron font-bold uppercase"
+    >
+      {name.trim().charAt(0)}
+    </span>
+    <div className="min-w-0">
+      <p className="font-semibold break-words">{name}</p>
+      <p className="text-sm text-muted">{FormatDate(date)}</p>
+      <p className="mt-1.5 break-words whitespace-pre-line">{text}</p>
+    </div>
+  </li>
+)

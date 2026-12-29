@@ -1,19 +1,14 @@
+import axios from 'axios'
 import { ArticleQuery } from '../../store/store'
 import { Article, ArticleDetails, IArticleService, AddArticleComment, AddArticle } from './types'
 import apiClient from '../apiClient'
 
 export class ArticleService implements IArticleService {
   loadArticles = async ({ searchTerm, tags }: ArticleQuery): Promise<Article[]> => {
-    try {
-      const response = await apiClient.get('/articles', {
-        params: { searchTerm: searchTerm, tags: tags.join(',') },
-      })
-      console.log(response.data)
-      return response.data.items
-    } catch (ex) {
-      console.error(ex)
-      return []
-    }
+    const response = await apiClient.get('/articles', {
+      params: { searchTerm: searchTerm, tags: tags.join(',') },
+    })
+    return response.data.items
   }
 
   loadArticleDetails = async (id: string): Promise<ArticleDetails | null> => {
@@ -22,8 +17,9 @@ export class ArticleService implements IArticleService {
       const response = await apiClient.get(`/articles/${id}`)
       return response.data
     } catch (ex) {
-      console.error(ex)
-      return null
+      // No such recipe, or an address that is not a recipe id
+      if (axios.isAxiosError(ex) && (ex.response?.status === 404 || ex.response?.status === 400)) return null
+      throw ex
     }
   }
 

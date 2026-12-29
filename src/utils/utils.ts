@@ -8,7 +8,7 @@ export function FormatDate(dateToFormat: string) {
     const month = dateToFormatInReturn.getMonth() + 1
     const year = dateToFormatInReturn.getFullYear()
 
-    return `${day}.${month}.${year}`
+    return `${day}. ${month}. ${year}`
   }
 
   return ''
@@ -26,4 +26,18 @@ function GetDate(date: string) {
   }
 
   return ''
+}
+
+// Splits a recipe story into its first sentence and the rest
+export function SplitIntro(description: string) {
+  const text = description.trim()
+  const sentence = text.match(/^[\s\S]*?[.!?](?=\s+[\p{Lu}"„])/u)?.[0] ?? text
+
+  return sentence.length <= 240 ? { intro: sentence, rest: text.slice(sentence.length).trim() } : { intro: '', rest: text }
+}
+
+// 1 recept, 2 recepty, 5 receptov
+export function FormatRecipeCount(count: number) {
+  if (count === 1) return '1 recept'
+  return count >= 2 && count <= 4 ? `${count} recepty` : `${count} receptov`
 }

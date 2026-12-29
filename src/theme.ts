@@ -1,64 +1,18 @@
-import createTheme from "@mui/material/styles/createTheme";
+import createTheme from '@mui/material/styles/createTheme'
 
+// Colours and fonts match the ones in main.css
 export const theme = createTheme({
   palette: {
-    primary: {
-      main: '#d97706',
-      // amber-600
-      light: '#fef3c7',
-      // amber-50
-      dark: '#92400e' // amber-800
-    },
-    secondary: {
-      main: '#1f2937',
-      // gray-800
-      light: '#9ca3af',
-      // gray-400
-      dark: '#111827' // gray-900
-    },
-    background: {
-      default: '#ffffff',
-      paper: '#ffffff'
-    },
-    text: {
-      primary: '#1f2937',
-      // gray-800
-      secondary: '#4b5563' // gray-600
-    }
+    primary: { main: '#12392b', light: '#e9f1ea', dark: '#0c2a1f' },
+    secondary: { main: '#f7b538' },
+    error: { main: '#c2321a' },
+    background: { default: '#fbfcfa', paper: '#ffffff' },
+    text: { primary: '#14241d', secondary: '#52615a' },
   },
   typography: {
-    fontFamily: 'Roboto',
-    h1: {
-      fontSize: '3rem',
-      fontWeight: 700
-    },
-    h2: {
-      fontSize: '2.25rem',
-      fontWeight: 700
-    },
-    h3: {
-      fontSize: '1.5rem',
-      fontWeight: 600
-    },
-    button: {
-      textTransform: 'none'
-    }
+    fontFamily: "'Figtree Variable', system-ui, sans-serif",
+    fontSize: 15,
+    button: { textTransform: 'none', fontWeight: 600 },
   },
-  components: {
-    MuiButton: {
-      styleOverrides: {
-        root: {
-          borderRadius: 8,
-          padding: '8px 16px'
-        }
-      }
-    },
-    MuiCard: {
-      styleOverrides: {
-        root: {
-          borderRadius: 8
-        }
-      }
-    }
-  }
-});
+  shape: { borderRadius: 10 },
+})

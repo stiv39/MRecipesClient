@@ -1,105 +1,65 @@
-import {
-  Box,
-  Card,
-  CardContent,
-  CardMedia,
-  CircularProgress,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Paper,
-  Select,
-  SelectChangeEvent,
-  Stack,
-  Typography,
-} from '@mui/material'
-import { useNavigate } from 'react-router-dom'
+import { Alert } from '@mui/material'
 import useArticleStore from '../store/store'
 import useArticles from '../hooks/useArticles'
 import useCategories from '../hooks/useCategories'
-import { FormatDate } from '../utils/utils'
+import { ArticleCard, ArticleCardSkeleton } from '../components'
 import { DebounceInput } from '../components/debounceInput'
+import { getErrorMessage } from '../utils/apiError'
+import { FormatRecipeCount } from '../utils/utils'
 
 export const SearchPage: React.FC = () => {
-  const navigate = useNavigate()
   const query = useArticleStore((s) => s.articleQuery)
-
-  const { data: articles, isLoading } = useArticles(query!)
-  const { data: categories } = useCategories()
-  const searchTerm = useArticleStore((s) => s.articleQuery.searchTerm)
   const setSearchTerm = useArticleStore((s) => s.setSearchTerm)
   const setTags = useArticleStore((s) => s.setTags)
-  const selectedCategory = useArticleStore((s) => s.articleQuery.tags[0] ?? '')
 
-  const handleArticleSelection = (id: string) => {
-    navigate(`/articles/${id}`)
+  const { data: articles, isLoading, isPreviousData, error } = useArticles(query)
+  const { data: categories } = useCategories()
+
+  const selectedCategory = query.tags[0] ?? ''
+  const options = [{ label: 'Všetky', value: '' }, ...(categories ?? []).map((x) => ({ label: x.name, value: x.name }))]
+
+  const showAll = () => {
+    setSearchTerm('')
+    setTags([])
   }
 
-  const handleCategoryChange = (e: SelectChangeEvent) => setTags(e.target.value ? [e.target.value] : [])
-
   return (
-    <Grid container component={'div'}>
-      <Grid item xs={4}>
-        <Stack direction={'column'} spacing={'20px'} padding={'20px'}>
-          <Typography variant="h6">{'Filtre'}</Typography>
-          <DebounceInput value={searchTerm!} handleChange={setSearchTerm} />
-          <FormControl>
-            <InputLabel focused={false} shrink={true}>
-              {'Kategórie'}
-            </InputLabel>
-            <Select
-              displayEmpty
-              variant="standard"
-              label={'Kategórie'}
-              value={selectedCategory}
-              fullWidth={false}
-              onChange={handleCategoryChange}
-            >
-              {
-                <MenuItem value={''}>
-                  <em> </em>
-                </MenuItem>
-              }
-              {categories?.map((x) => <MenuItem key={x.tagId} value={x.name}>{x.name}</MenuItem>)}
-            </Select>
-          </FormControl>
-        </Stack>
-      </Grid>
-      <Grid item xs={8}>
-        <Box component={'div'}>
-          <Typography color={'GrayText'} variant="caption">
-            {'vysledky vyhladavania'}
-          </Typography>
-        </Box>
-        <Box component={'div'} sx={{ marginTop: '20px' }}>
-          <Typography variant="h4">{'Recepty'}</Typography>
-        </Box>
-        <Stack direction={'column'} spacing={'20px'}>
-          {isLoading ? <CircularProgress /> : <></>}
-          {articles?.map((article) => (
-            <Card sx={{ display: 'flex', cursor: 'pointer' }} onClick={() => handleArticleSelection(article.id)}>
-              <CardMedia component={'img'} sx={{ width: '200px' }} image={`data:image/jpeg;base64,${article.image}`} />
-              <CardContent>
-                <Box component={'div'}>
-                  <Typography variant="subtitle2">{article.title}</Typography>
-                  <Stack direction={'row'} spacing={'10px'}>
-                    {article.tags.map((tag, index) => (
-                      <Paper sx={{ backgroundColor: 'orange', padding: '5px' }} key={index}>
-                        <Typography variant="caption" fontWeight={'bold'}>
-                          {tag}
-                        </Typography>
-                      </Paper>
-                    ))}
-                  </Stack>
-                  <Typography variant="subtitle2">{article.author}</Typography>
-                  <Typography variant="subtitle2">{FormatDate(article.dateAdded)}</Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          ))}
-        </Stack>
-      </Grid>
-    </Grid>
+    <div className="wrap flex flex-col gap-8 pt-14">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <h1 className="title-xl">Recepty</h1>
+        <div className="min-w-[min(280px,100%)] flex-[0_1_400px]">
+          <DebounceInput label="Hľadať recept" value={query.searchTerm ?? ''} handleChange={setSearchTerm} />
+        </div>
+      </div>
+      <div role="group" aria-label="Kategórie" className="flex flex-wrap gap-2.5">
+        {options.map(({ label, value }) => (
+          <button
+            key={label}
+            type="button"
+            className="chip"
+            aria-pressed={value === selectedCategory}
+            onClick={() => setTags(value ? [value] : [])}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p aria-live="polite" className="min-h-[1.6em] text-base text-muted">
+        {articles && !error ? FormatRecipeCount(articles.length) : ''}
+      </p>
+      {error ? <Alert severity="error">{getErrorMessage(error)}</Alert> : null}
+      {articles?.length === 0 && (
+        <div className="flex flex-col items-center gap-4.5 rounded-[18px] bg-mint px-6 py-14 text-center">
+          <p className="title-sm">Ups! Žiadne recepty sa nenašli.</p>
+          <button type="button" onClick={showAll} className="btn btn-primary">
+            Zobraziť všetky recepty
+          </button>
+        </div>
+      )}
+      <div className={`recipe-grid transition-opacity ${isPreviousData ? 'opacity-50' : ''}`}>
+        {isLoading && [1, 2, 3, 4, 5, 6].map((x) => <ArticleCardSkeleton key={x} />)}
+        {articles?.map((article) => <ArticleCard key={article.id} article={article} />)}
+      </div>
+    </div>
   )
 }

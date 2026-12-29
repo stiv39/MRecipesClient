@@ -4,13 +4,13 @@ import { AddArticle } from '../services/articleService/types'
 
 const service = new ArticleService()
 
-const useAddNewArticle = (article: AddArticle) => {
+const useAddNewArticle = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: ({ article, token }: { article: AddArticle; token: string }) => service.addNewArticle(article, token),
     onSuccess: () => {
-      queryClient.invalidateQueries(['articles', article])
+      queryClient.invalidateQueries(['articles'])
     },
   })
 }

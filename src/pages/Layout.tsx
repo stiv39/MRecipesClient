@@ -1,15 +1,23 @@
-import { Box } from '@mui/material'
-import { Footer, NavigationBar } from '../components'
-import { Outlet } from 'react-router-dom'
+import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom'
+import { AdminNavigationBar, Footer, NavigationBar } from '../components'
 
 const Layout = () => {
+  const { pathname } = useLocation()
+  const path = pathname.toLowerCase().replace(/\/+$/, '')
+
+  const isLogin = path === '/admin/login'
+  const isAdmin = !isLogin && (path === '/admin' || path.startsWith('/admin/'))
+  const isPublic = !isLogin && !isAdmin
+
   return (
     <>
-      <NavigationBar />
-      <Box padding={5} sx={{ margin: '0 auto', maxWidth: '1200px' }}>
+      {isAdmin && <AdminNavigationBar />}
+      {isPublic && <NavigationBar onDark={path === ''} />}
+      <main>
         <Outlet />
-      <Footer />
-      </Box>
+      </main>
+      {isPublic && <Footer />}
+      <ScrollRestoration />
     </>
   )
 }

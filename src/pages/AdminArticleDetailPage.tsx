@@ -1,6 +1,8 @@
-import { Alert, Button, Grid, TextField, Typography, Input, Box, Checkbox, Stack } from '@mui/material'
-import { ChangeEvent, useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Alert, Skeleton } from '@mui/material'
+import { ArrowLeft, Image, Plus, Trash2 } from 'lucide-react'
+import { ChangeEvent, FormEvent, useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { RecipeImage } from '../components'
 import useAddNewArticle from '../hooks/useAddNewArticle'
 import useArticle from '../hooks/useArticle'
 import useUpdateArticle from '../hooks/useUpdateArticle'
@@ -20,7 +22,7 @@ export const AdminArticleDetailPage: React.FC = () => {
     }
   }, [token])
 
-  const { data, isLoading } = useArticle(articleId!)
+  const { data, isLoading, error: loadError } = useArticle(articleId!)
   const { data: categories } = useCategories()
 
   const [title, setTitle] = useState<string>('')
@@ -29,19 +31,14 @@ export const AdminArticleDetailPage: React.FC = () => {
   const [tags, setTags] = useState<string[]>([])
   const [ingredients, setIngredients] = useState<string>('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string>('')
 
   const ingredientList = ingredients
     .split('\n')
     .map((ingredient) => ingredient.trim())
     .filter((ingredient) => ingredient.length > 0)
 
-  const { mutate: create, isLoading: isCreating, error: createError } = useAddNewArticle({
-    title: title,
-    description: description,
-    steps: steps,
-    ingredients: ingredientList,
-    tags: tags,
-  })
+  const { mutate: create, isLoading: isCreating, error: createError } = useAddNewArticle()
 
   const { mutate: update, isLoading: isUpdating, isSuccess: isUpdated, error: updateError } = useUpdateArticle()
 
@@ -65,9 +62,17 @@ export const AdminArticleDetailPage: React.FC = () => {
     }
   }, [data])
 
+  // Show the chosen photo before it is saved
   useEffect(() => {
-    console.log('file path: ', setSelectedFile)
-  }, [setSelectedFile])
+    if (!selectedFile) {
+      setPreviewUrl('')
+      return
+    }
+
+    const url = URL.createObjectURL(selectedFile)
+    setPreviewUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [selectedFile])
 
   const handleSubmit = () => {
     const formData = new FormData()
@@ -137,7 +142,8 @@ export const AdminArticleDetailPage: React.FC = () => {
   }
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
+    // Closing the file dialog without a choice keeps the current photo
+    if (e.target.files && e.target.files.length > 0) {
       setSelectedFile(e.target.files[0])
     }
   }
@@ -146,114 +152,171 @@ export const AdminArticleDetailPage: React.FC = () => {
     setTags(checked ? [...tags, tag] : tags.filter((t) => t !== tag))
   }
 
-  const goBack = () => navigate('/admin')
+  const handleStepChange = (index: number, value: string) => {
+    setSteps(steps.map((step, i) => (i === index ? value : step)))
+  }
+
+  const isEdit = !!articleId && articleId.length > 0
+  const hasPhoto = previewUrl !== '' || !!data?.image
+
+  const handleSave = (e: FormEvent) => {
+    e.preventDefault()
+
+    if (isEdit) {
+      handleEdit()
+    } else {
+      handleSubmit()
+    }
+  }
 
   return (
-    <Grid container>
-      <Grid item xs={12} display={'flex'} justifyContent={'space-between'}>
-        <Typography>Pridaj novy recept</Typography>
-        <Button onClick={goBack}>Back</Button>
-      </Grid>
+    <div className="wrap flex flex-col gap-9 pt-12 pb-20">
+      <div className="flex flex-col gap-2">
+        <Link
+          to="/admin/articles"
+          className="inline-flex min-h-11 items-center gap-2 self-start text-base font-semibold hover:underline"
+        >
+          <ArrowLeft aria-hidden size={18} />
+          Späť na recepty
+        </Link>
+        <h1 className="title-lg">{isEdit ? 'Upraviť recept' : 'Pridať recept'}</h1>
+      </div>
+
       {isLoading ? (
-        <div>Loading...</div>
+        <div aria-busy className="flex flex-col gap-7">
+          <Skeleton variant="rounded" height={50} />
+          <Skeleton variant="rounded" height={200} />
+          <Skeleton variant="rounded" height={300} />
+        </div>
+      ) : isEdit && !data ? (
+        <Alert severity="error">{loadError ? getErrorMessage(loadError) : 'Tento recept sa nenašiel.'}</Alert>
       ) : (
-        <>
-          <Grid item xs={12} marginTop={4}>
-            <Typography>Nazov</Typography>
-            <TextField placeholder="" fullWidth value={title} onChange={(e) => setTitle(e?.target.value)} />
-          </Grid>
-          <Grid item xs={12} marginTop={4}>
-            <Typography>Popis</Typography>
-            <TextField
-              placeholder=""
-              multiline
-              minRows={10}
-              fullWidth
-              value={description}
-              onChange={(e) => setDescription(e?.target.value)}
-            />
-          </Grid>
-
-          <Grid item xs={12} marginTop={4}>
-            <Typography>{'Postup'}</Typography>
-            {steps.map((step, i) => (
-              <div key={i + 100} style={{ display: 'flex', marginTop: 15 }}>
-                <TextField
-                  placeholder=""
-                  multiline
-                  minRows={5}
-                  fullWidth
-                  value={step}
-                  onChange={(event) => {
-                    const newSteps = [...steps]
-                    newSteps[i] = event.target.value
-                    setSteps(newSteps)
-                  }}
-                />
-                <Button
-                  variant="contained"
-                  color="error"
-                  onClick={() => setSteps([...steps.filter((_, index) => index !== i)])}
-                >
-                  Delete
-                </Button>
-              </div>
-            ))}
-            <Button onClick={() => setSteps([...steps, ''])}>Add step</Button>
-          </Grid>
-
-          <Grid item xs={12} marginTop={4}>
-            <Typography>{'Tags'}</Typography>
-            <Stack direction={'row'} spacing={'20px'}>
-              {categories?.map((x) => (
-                <Box component={'div'} key={x.tagId}>
-                  <Typography variant="subtitle1">{x.name}</Typography>
-                  <Checkbox checked={tags.includes(x.name)} value={x.name} onChange={(e) => handleTagChange(x.name, e.target.checked)} />
-                </Box>
+        <form onSubmit={handleSave} className="flex flex-wrap items-start gap-x-14 gap-y-10">
+          <div className="flex min-w-0 flex-[2_1_min(500px,100%)] flex-col gap-7">
+            <div>
+              <label htmlFor="recipe-title" className="field-label">
+                Názov
+              </label>
+              <input
+                id="recipe-title"
+                className="field text-lg"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="recipe-description" className="field-label">
+                Popis
+              </label>
+              <textarea
+                id="recipe-description"
+                className="field block field-sizing-content min-h-48 resize-y"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+            <div>
+              <label htmlFor="recipe-ingredients" className="field-label">
+                Ingrediencie, každá na nový riadok
+              </label>
+              <textarea
+                id="recipe-ingredients"
+                className="field block field-sizing-content min-h-48 resize-y"
+                value={ingredients}
+                onChange={(e) => setIngredients(e.target.value)}
+              />
+            </div>
+            <div role="group" aria-label="Postup" className="flex flex-col gap-3.5">
+              <p className="text-base font-semibold">Postup</p>
+              {steps.map((step, i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <span
+                    aria-hidden
+                    className="mt-[7px] flex size-9 flex-none items-center justify-center rounded-full bg-leaf font-display text-base font-bold text-white"
+                  >
+                    {i + 1}
+                  </span>
+                  <textarea
+                    aria-label={`Krok ${i + 1}`}
+                    className="field block field-sizing-content min-h-28 min-w-0 flex-1 resize-y"
+                    value={step}
+                    onChange={(e) => handleStepChange(i, e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Odstrániť krok ${i + 1}`}
+                    className="btn btn-outline mt-[3px] min-h-11 w-11 flex-none p-0 text-tomato"
+                    onClick={() => setSteps(steps.filter((_, index) => index !== i))}
+                  >
+                    <Trash2 aria-hidden size={18} />
+                  </button>
+                </div>
               ))}
-            </Stack>
-          </Grid>
+              <div className="pl-12">
+                <button type="button" onClick={() => setSteps([...steps, ''])} className="btn btn-outline">
+                  <Plus aria-hidden size={18} />
+                  Pridať krok
+                </button>
+              </div>
+            </div>
+          </div>
 
-          <Grid item xs={12} marginTop={4}>
-            <Typography>{'Ingrediencie (kazda na novy riadok)'}</Typography>
-            <TextField
-              placeholder=""
-              fullWidth
-              value={ingredients}
-              onChange={(e) => setIngredients(e?.target.value)}
-              multiline
-              minRows={5}
-            />
-          </Grid>
-          <Grid item xs={12} marginTop={4}>
-            <Input
-              type="file"
-              inputProps={{ accept: 'image/jpeg,image/png,image/gif,image/webp' }}
-              onChange={handleFileChange}
-            />
-            <p>{selectedFile?.name}</p>
-          </Grid>
-          <Grid item xs={12} marginTop={4}>
-            {saveError ? <Alert severity="error">{getErrorMessage(saveError)}</Alert> : null}
-            {isUpdated && <Alert severity="success">Recept bol uložený.</Alert>}
-            {articleId && articleId.length > 0 ? (
-              <Button
-                onClick={handleEdit}
-                disabled={isSaveDisabled}
-              >
-                Edit
-              </Button>
-            ) : (
-              <Button
-                onClick={handleSubmit}
-                disabled={isSaveDisabled}
-              >
-                Pridaj clanok
-              </Button>
-            )}
-          </Grid>
-        </>
+          <div className="flex min-w-0 flex-[1_1_min(320px,100%)] flex-col gap-7">
+            <div className="flex flex-col gap-2.5">
+              <p className="text-base font-semibold">Fotka</p>
+              {previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Nová fotka receptu"
+                  className="aspect-[3/2] w-full rounded-[14px] object-cover"
+                />
+              ) : (
+                <RecipeImage
+                  image={data?.image}
+                  alt="Aktuálna fotka receptu"
+                  className="aspect-[3/2] w-full rounded-[14px]"
+                />
+              )}
+              <label className="btn btn-outline cursor-pointer focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-saffron">
+                <Image aria-hidden size={20} />
+                {hasPhoto ? 'Vymeniť fotku' : 'Pridať fotku'}
+                <input
+                  type="file"
+                  className="sr-only"
+                  accept="image/jpeg,image/png,image/gif,image/webp"
+                  onChange={handleFileChange}
+                />
+              </label>
+              <p className="text-sm break-words text-muted">{selectedFile?.name ?? 'JPEG, PNG, GIF alebo WebP'}</p>
+            </div>
+
+            <div role="group" aria-label="Kategórie" className="flex flex-col gap-2.5">
+              <p className="text-base font-semibold">Kategórie</p>
+              <div className="flex flex-wrap gap-2">
+                {categories?.map(({ tagId, name }) => (
+                  <button
+                    key={tagId}
+                    type="button"
+                    className="chip"
+                    aria-pressed={tags.includes(name)}
+                    onClick={() => handleTagChange(name, !tags.includes(name))}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5 border-t border-line pt-6">
+              <button type="submit" disabled={isSaveDisabled} className="btn btn-primary min-h-[52px]">
+                Uložiť recept
+              </button>
+              {saveError ? <Alert severity="error">{getErrorMessage(saveError)}</Alert> : null}
+              {isUpdated && <Alert severity="success">Recept bol uložený.</Alert>}
+            </div>
+          </div>
+        </form>
       )}
-    </Grid>
+    </div>
   )
 }
