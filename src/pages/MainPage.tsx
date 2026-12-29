@@ -8,21 +8,25 @@ import { useNavigate } from 'react-router-dom'
 import { DebounceInput } from '../components/debounceInput'
 
 export const MainPage: React.FC = () => {
-  const query = useArticleStore((s) => s.articleQuery)
   const navigate = useNavigate()
   const { data: categories } = useCategories()
-  const { data: articles } = useArticles(query!)
 
   const handleArticleSelection = (id: string) => {
     navigate(`/articles/${id}`)
   }
 
-   const handleCategorySelection = () => {
+  // Without a category, the search page shows all recipes
+  const handleCategorySelection = (category?: string) => {
+    setTags(category ? [category] : [])
     navigate(`/search`)
   }
 
   const searchTerm = useArticleStore((s) => s.articleQuery.searchTerm)
   const setSearchTerm = useArticleStore((s) => s.setSearchTerm)
+  const setTags = useArticleStore((s) => s.setTags)
+
+  // The category picked on the search page must not limit the newest recipes here
+  const { data: articles } = useArticles({ searchTerm, tags: [] })
 
   return (
     <Grid container justifyContent="center" textAlign={'center'}>
@@ -75,7 +79,7 @@ export const MainPage: React.FC = () => {
           .slice(0, 4)
           ?.map((category, i) => (
             <Grid item xs={12} sm={6} md={3} lg={3} xl={3} key={i}>
-              <Box sx={{position: 'relative', cursor: 'pointer'}} onClick={handleCategorySelection} > 
+              <Box sx={{position: 'relative', cursor: 'pointer'}} onClick={() => handleCategorySelection(category.name)} > 
                 <Box sx={{ backgroundImage: `url(/assets/categories/${category.tagId}.jpg)`, backgroundSize: 'cover', borderRadius: '10px', width: '200', height: '200px' }}>
                   <Paper sx={{background: 'white', top: '80%', left: '5%', position:'absolute', padding: '5px'}}>
                    <Typography variant="body1">{category.name}</Typography>
@@ -110,7 +114,7 @@ export const MainPage: React.FC = () => {
       <Grid sx={{marginTop: '50px'}} item xs={12}>
         <Divider orientation="horizontal" component={'div'} sx={{ width: '100%', height: '2px' }} />
         <Paper sx={{height: '50px', display: 'flex', justifyContent: 'end', marginTop: '30px'}}>
-          <Button variant='contained' onClick={handleCategorySelection} color='secondary'>
+          <Button variant='contained' onClick={() => handleCategorySelection()} color='secondary'>
             <Typography>Všetky moje recepty nájdeš tu</Typography> 
           </Button>
         </Paper>

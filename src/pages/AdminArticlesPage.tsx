@@ -1,6 +1,5 @@
 import { Alert, Button, Grid, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
-import useArticleStore from '../store/store'
 import useArticles from '../hooks/useArticles'
 import { ArticleCard } from '../components'
 import useDeleteArticle from '../hooks/useDeleteArticle'
@@ -30,8 +29,8 @@ export const AdminArticlesPage: React.FC = () => {
     setIsOpen(true)
   }
 
-  const query = useArticleStore((s) => s.articleQuery)
-  const { data: articles } = useArticles(query!)
+  // Always list every recipe, whatever is filtered on the public pages
+  const { data: articles } = useArticles({ tags: [] })
   const { mutate, error } = useDeleteArticle()
   const goBack = () => navigate('/admin')
   const handleArticleSelect = (articleId: string) => navigate(`/admin/articles/${articleId}`)

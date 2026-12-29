@@ -20,7 +20,6 @@ import useArticles from '../hooks/useArticles'
 import useCategories from '../hooks/useCategories'
 import { FormatDate } from '../utils/utils'
 import { DebounceInput } from '../components/debounceInput'
-import { useEffect, useState } from 'react'
 
 export const SearchPage: React.FC = () => {
   const navigate = useNavigate()
@@ -31,17 +30,13 @@ export const SearchPage: React.FC = () => {
   const searchTerm = useArticleStore((s) => s.articleQuery.searchTerm)
   const setSearchTerm = useArticleStore((s) => s.setSearchTerm)
   const setTags = useArticleStore((s) => s.setTags)
-  const [selectedCategory, setSelectedCategory] = useState<string>('')
+  const selectedCategory = useArticleStore((s) => s.articleQuery.tags[0] ?? '')
 
   const handleArticleSelection = (id: string) => {
     navigate(`/articles/${id}`)
   }
 
-  const handleCategoryChange = (e: SelectChangeEvent) => setSelectedCategory(e.target.value)
-
-  useEffect(() => {
-    setTags([selectedCategory])
-  }, [selectedCategory])
+  const handleCategoryChange = (e: SelectChangeEvent) => setTags(e.target.value ? [e.target.value] : [])
 
   return (
     <Grid container component={'div'}>
@@ -66,7 +61,7 @@ export const SearchPage: React.FC = () => {
                   <em> </em>
                 </MenuItem>
               }
-              {categories?.map((x) => <MenuItem value={x.name}>{x.name}</MenuItem>)}
+              {categories?.map((x) => <MenuItem key={x.tagId} value={x.name}>{x.name}</MenuItem>)}
             </Select>
           </FormControl>
         </Stack>

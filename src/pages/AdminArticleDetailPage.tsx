@@ -142,6 +142,10 @@ export const AdminArticleDetailPage: React.FC = () => {
     }
   }
 
+  const handleTagChange = (tag: string, checked: boolean) => {
+    setTags(checked ? [...tags, tag] : tags.filter((t) => t !== tag))
+  }
+
   const goBack = () => navigate('/admin')
 
   return (
@@ -202,9 +206,9 @@ export const AdminArticleDetailPage: React.FC = () => {
             <Typography>{'Tags'}</Typography>
             <Stack direction={'row'} spacing={'20px'}>
               {categories?.map((x) => (
-                <Box component={'div'}>
+                <Box component={'div'} key={x.tagId}>
                   <Typography variant="subtitle1">{x.name}</Typography>
-                  <Checkbox checked={tags.includes(x.name)} value={x.name} onChange={(e) => setTags([...tags, e.target.value])}/>
+                  <Checkbox checked={tags.includes(x.name)} value={x.name} onChange={(e) => handleTagChange(x.name, e.target.checked)} />
                 </Box>
               ))}
             </Stack>
