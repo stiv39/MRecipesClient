@@ -1,11 +1,9 @@
 import { IAuthService, LoginRequest, LoginResponse } from './types'
-import axios from 'axios'
-
-const baseurl = 'https://localhost:7200'
+import apiClient from '../apiClient'
 
 export class AuthService implements IAuthService {
   loginUser = async (request: LoginRequest): Promise<LoginResponse> => {
-    const response = await axios.post(`${baseurl}/login`, { ...request })
+    const response = await apiClient.post('/login', { ...request })
     return response.data
   }
 }

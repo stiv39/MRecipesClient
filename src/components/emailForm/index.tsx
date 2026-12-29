@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { ChangeEvent, FormEvent, useState } from 'react'
 import TextField from '@mui/material/TextField'
 import Button from '@mui/material/Button'
 import { Box, Typography } from '@mui/material'
@@ -8,19 +8,19 @@ export const EmailForm = () => {
   const [message, setMessage] = useState<string>('')
   const [subject, setSubject] = useState<string>('')
 
-  const handleNameChange = (event) => {
+  const handleNameChange = (event: ChangeEvent<HTMLInputElement>) => {
     setName(event.target.value)
   }
 
-  const handleSubjectChange = (event) => {
+  const handleSubjectChange = (event: ChangeEvent<HTMLInputElement>) => {
     setSubject(event.target.value)
   }
 
-  const handleMessageChange = (event) => {
+  const handleMessageChange = (event: ChangeEvent<HTMLInputElement>) => {
     setMessage(event.target.value)
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     // Send email logic goes here

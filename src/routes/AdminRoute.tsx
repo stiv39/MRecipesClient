@@ -1,10 +1,10 @@
-import { Navigate } from "react-router-dom";
+import { ReactNode } from 'react'
+import { Navigate } from 'react-router-dom'
 
+const AdminRoute = ({ children }: { children: ReactNode }) => {
+  const role = localStorage.getItem('mrecipesrole')
 
-const AdminRoute = ({ children }) => {
-    const role = localStorage.getItem('mrecipesrole');
+  return role === 'Admin' ? children : <Navigate to="/admin/login" replace />
+}
 
-    return role === 'Admin' ? children : <Navigate to="/unauthorized" />;
-  };
-
-  export default AdminRoute
+export default AdminRoute

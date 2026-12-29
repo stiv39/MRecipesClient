@@ -30,7 +30,6 @@ export const SearchPage: React.FC = () => {
   const { data: categories } = useCategories()
   const searchTerm = useArticleStore((s) => s.articleQuery.searchTerm)
   const setSearchTerm = useArticleStore((s) => s.setSearchTerm)
-  const tags = useArticleStore((s) => s.articleQuery.tags)
   const setTags = useArticleStore((s) => s.setTags)
   const [selectedCategory, setSelectedCategory] = useState<string>('')
 

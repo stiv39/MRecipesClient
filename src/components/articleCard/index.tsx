@@ -1,22 +1,9 @@
 import React from 'react'
 import { ArticleCardProps } from './types'
-import {
-  Avatar,
-  Box,
-  Card,
-  CardActions,
-  CardContent,
-  CardHeader,
-  CardMedia,
-  IconButton,
-  Typography,
-} from '@mui/material'
-import MoreVertIcon from '@mui/icons-material/MoreVert'
-import FavoriteIcon from '@mui/icons-material/Favorite'
-import ShareIcon from '@mui/icons-material/Share'
+import { Card, CardContent, CardMedia, Typography } from '@mui/material'
 
 export const ArticleCard: React.FC<ArticleCardProps> = ({
-  article: { author, title, dateAdded, id },
+  article: { title, id },
   imgUrl,
   handleClickAction,
 }: ArticleCardProps) => {
