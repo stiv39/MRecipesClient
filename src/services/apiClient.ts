@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const axiosInstance = axios.create({
-  baseURL: 'https://localhost:7116',
+  baseURL: API_URL,
 });
 
 class APIClient {
