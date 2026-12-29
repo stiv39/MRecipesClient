@@ -1,10 +1,11 @@
-import { Button, Grid, TextField, Typography, Input, Box, Checkbox, Stack } from '@mui/material'
+import { Alert, Button, Grid, TextField, Typography, Input, Box, Checkbox, Stack } from '@mui/material'
 import { ChangeEvent, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import useAddNewArticle from '../hooks/useAddNewArticle'
 import useArticle from '../hooks/useArticle'
 import useUpdateArticle from '../hooks/useUpdateArticle'
 import useCategories from '../hooks/useCategories'
+import { getErrorMessage } from '../utils/apiError'
 
 export const AdminArticleDetailPage: React.FC = () => {
   const navigate = useNavigate()
@@ -29,22 +30,37 @@ export const AdminArticleDetailPage: React.FC = () => {
   const [ingredients, setIngredients] = useState<string>('')
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
 
-  const { mutate: create } = useAddNewArticle({
+  const ingredientList = ingredients
+    .split('\n')
+    .map((ingredient) => ingredient.trim())
+    .filter((ingredient) => ingredient.length > 0)
+
+  const { mutate: create, isLoading: isCreating, error: createError } = useAddNewArticle({
     title: title,
     description: description,
     steps: steps,
-    ingredients: ingredients,
+    ingredients: ingredientList,
     tags: tags,
   })
 
-  const { mutate: update } = useUpdateArticle()
+  const { mutate: update, isLoading: isUpdating, isSuccess: isUpdated, error: updateError } = useUpdateArticle()
+
+  const saveError = createError ?? updateError
+  const isSaveDisabled =
+    isCreating ||
+    isUpdating ||
+    title.trim() === '' ||
+    description.trim() === '' ||
+    !steps.some((step) => step.trim() !== '') ||
+    tags.length === 0 ||
+    ingredientList.length === 0
 
   useEffect(() => {
     if (data) {
       setTitle(data.title)
       setDescription(data.description)
       setTags(data.tags)
-      setIngredients(data.ingredients.join(','))
+      setIngredients(data.ingredients.join('\n'))
       setSteps(data.steps)
     }
   }, [data])
@@ -62,7 +78,7 @@ export const AdminArticleDetailPage: React.FC = () => {
         title: title,
         description: description,
         steps: steps,
-        ingredients: ingredients,
+        ingredients: ingredientList,
         tags: tags,
       })
     )
@@ -71,17 +87,20 @@ export const AdminArticleDetailPage: React.FC = () => {
       formData.append('image', selectedFile)
     }
 
-    create({
-      article: {
-        title: title,
-        description: description,
-        steps: steps,
-        ingredients: ingredients,
-        tags: tags,
-        image: formData,
+    create(
+      {
+        article: {
+          title: title,
+          description: description,
+          steps: steps,
+          ingredients: ingredientList,
+          tags: tags,
+          image: formData,
+        },
+        token: token ?? '',
       },
-      token,
-    })
+      { onSuccess: () => navigate('/admin/articles') }
+    )
   }
 
   const handleEdit = () => {
@@ -94,7 +113,7 @@ export const AdminArticleDetailPage: React.FC = () => {
         title: title,
         description: description,
         steps: steps,
-        ingredients: ingredients,
+        ingredients: ingredientList,
         tags: tags,
       })
     )
@@ -108,12 +127,12 @@ export const AdminArticleDetailPage: React.FC = () => {
         title: title,
         description: description,
         steps: steps,
-        ingredients: ingredients,
+        ingredients: ingredientList,
         tags: tags,
         id: data?.id,
         image: formData,
       },
-      token,
+      token: token ?? '',
     })
   }
 
@@ -192,43 +211,38 @@ export const AdminArticleDetailPage: React.FC = () => {
           </Grid>
 
           <Grid item xs={12} marginTop={4}>
-            <Typography>{'Ingrediencie (oddelit ciarkou)'}</Typography>
+            <Typography>{'Ingrediencie (kazda na novy riadok)'}</Typography>
             <TextField
               placeholder=""
               fullWidth
               value={ingredients}
               onChange={(e) => setIngredients(e?.target.value)}
               multiline
+              minRows={5}
             />
           </Grid>
           <Grid item xs={12} marginTop={4}>
-            <Input type="file" onChange={handleFileChange} />
+            <Input
+              type="file"
+              inputProps={{ accept: 'image/jpeg,image/png,image/gif,image/webp' }}
+              onChange={handleFileChange}
+            />
             <p>{selectedFile?.name}</p>
           </Grid>
           <Grid item xs={12} marginTop={4}>
+            {saveError ? <Alert severity="error">{getErrorMessage(saveError)}</Alert> : null}
+            {isUpdated && <Alert severity="success">Recept bol uložený.</Alert>}
             {articleId && articleId.length > 0 ? (
               <Button
                 onClick={handleEdit}
-                disabled={
-                  title.length === 0 ||
-                  description.length === 0 ||
-                  steps.length === 0 ||
-                  tags.length === 0 ||
-                  ingredients.length === 0
-                }
+                disabled={isSaveDisabled}
               >
                 Edit
               </Button>
             ) : (
               <Button
                 onClick={handleSubmit}
-                disabled={
-                  title.length === 0 ||
-                  description.length === 0 ||
-                  steps.length === 0 ||
-                  tags.length === 0 ||
-                  ingredients.length === 0
-                }
+                disabled={isSaveDisabled}
               >
                 Pridaj clanok
               </Button>

@@ -2,10 +2,10 @@ import { ArticleQuery } from '../../store/store'
 
 export type IArticleService = {
   loadArticles(query: ArticleQuery): Promise<Article[]>
-  addNewArticle(article: AddArticle, token: string): Promise<boolean>
-  updateArticle(article: AddArticle, token: string): Promise<boolean>
-  deleteArticle(articleId: string, token: string): Promise<boolean>
-  addArticleComment(newComment: AddArticleComment): Promise<boolean>
+  addNewArticle(article: AddArticle, token: string): Promise<string>
+  updateArticle(article: AddArticle, token: string): Promise<void>
+  deleteArticle(articleId: string, token: string): Promise<void>
+  addArticleComment(newComment: AddArticleComment): Promise<void>
   deleteArticleComment(commentId: string, token: string): Promise<boolean>
 }
 
@@ -27,7 +27,7 @@ export type AddArticle = {
   description: string
   steps: string[]
   tags: string[]
-  ingredients: string
+  ingredients: string[]
   id?: string
   image?: FormData
 }

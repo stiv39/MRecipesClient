@@ -9,8 +9,9 @@ const useUpdateArticle = () => {
 
   return useMutation({
     mutationFn: ({ article, token }: { article: AddArticle; token: string }) => service.updateArticle(article, token),
-    onSuccess: () => {
+    onSuccess: (_, { article }) => {
       queryClient.invalidateQueries(['articles'])
+      queryClient.invalidateQueries(['article', article.id])
     },
   })
 }

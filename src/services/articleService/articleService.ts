@@ -29,56 +29,24 @@ export class ArticleService implements IArticleService {
     }
   }
 
-  addNewArticle = async (article: AddArticle, token: string): Promise<boolean> => {
-    try {
-      const response = await axios.post(
-        `${baseurl}/articles`,
-        article.image,
-        { headers: { Authorization: 'Bearer ' + token } }
-      )
-      return response.data ? true : false
-    } catch (ex) {
-      console.error(ex)
-      return false
-    }
+  // The methods below let errors through, so the pages can show why a request failed
+  addNewArticle = async (article: AddArticle, token: string): Promise<string> => {
+    const response = await axios.post(`${baseurl}/articles`, article.image, {
+      headers: { Authorization: 'Bearer ' + token },
+    })
+    return response.data
   }
 
-  updateArticle = async (article: AddArticle, token: string): Promise<boolean> => {
-    try {
-      const response = await axios.put(
-        `${baseurl}/articles`,
-        article.image,
-        { headers: { Authorization: 'Bearer ' + token } }
-      )
-
-      return response.status == 200
-    } catch (ex) {
-      console.error(ex)
-      return false
-    }
+  updateArticle = async (article: AddArticle, token: string): Promise<void> => {
+    await axios.put(`${baseurl}/articles`, article.image, { headers: { Authorization: 'Bearer ' + token } })
   }
 
-  deleteArticle = async (articleId: string, token: string): Promise<boolean> => {
-    try {
-      const response = await axios.delete(`${baseurl}/articles/${articleId}`, {
-        headers: { Authorization: 'Bearer ' + token },
-      })
-
-      return response.status === 204
-    } catch (ex) {
-      console.error(ex)
-      return false
-    }
+  deleteArticle = async (articleId: string, token: string): Promise<void> => {
+    await axios.delete(`${baseurl}/articles/${articleId}`, { headers: { Authorization: 'Bearer ' + token } })
   }
 
-  addArticleComment = async ({ articleId, name, description }: AddArticleComment): Promise<boolean> => {
-    try {
-      await axios.post(`${baseurl}/articles/comment`, { articleId: articleId, name: name, description: description })
-      return true
-    } catch (ex) {
-      console.error('error while creating comment', ex)
-      return false
-    }
+  addArticleComment = async ({ articleId, name, description }: AddArticleComment): Promise<void> => {
+    await axios.post(`${baseurl}/articles/comment`, { articleId, name, description })
   }
 
   deleteArticleComment = async (commentId: string, token: string): Promise<boolean> => {

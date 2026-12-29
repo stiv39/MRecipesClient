@@ -1,7 +1,9 @@
-import { Button, Grid, TextField } from '@mui/material'
+import { Alert, Button, Grid, TextField } from '@mui/material'
+import axios from 'axios'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AuthService } from '../services/authService/authService'
+import { getErrorMessage } from '../utils/apiError'
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate()
@@ -10,20 +12,18 @@ export const LoginPage: React.FC = () => {
   const [err, setErr] = useState('')
  
   const handleLogin = async () => {
-    const service = new AuthService()
-    const res = await service.loginUser({ email: login, password: password })
+    setErr('')
 
-    if (res) {
+    try {
+      const service = new AuthService()
+      const res = await service.loginUser({ email: login, password: password })
+
       localStorage.setItem('mrecipestoken', res.token)
       localStorage.setItem('mrecipesrole', res.role)
-
-      if(res.role == 'Admin')
-      {
-        navigate('/admin')
-      }
-      
-    } else {
-      setErr('wrong credentials')
+      navigate('/admin')
+    } catch (ex) {
+      const wrongCredentials = axios.isAxiosError(ex) && ex.response?.status === 401
+      setErr(wrongCredentials ? 'Nesprávny email alebo heslo.' : getErrorMessage(ex))
     }
   }
 
@@ -33,15 +33,15 @@ export const LoginPage: React.FC = () => {
         Admin
       </Grid>
       {err && err.length > 0 && (
-        <Grid item xs={12} textAlign={'center'} style={{ marginTop: 20, color: 'red' }}>
-          {err}
+        <Grid item xs={12} textAlign={'center'} style={{ marginTop: 20 }}>
+          <Alert severity="error">{err}</Alert>
         </Grid>
       )}
       <Grid item xs={12} textAlign={'center'} style={{ marginTop: 20 }}>
         <TextField placeholder="login" value={login} onChange={(e) => setLogin(e.target.value)} />
       </Grid>
       <Grid item xs={12} textAlign={'center'} style={{ marginTop: 20 }}>
-        <TextField placeholder="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <TextField type="password" placeholder="password" value={password} onChange={(e) => setPassword(e.target.value)} />
       </Grid>
       <Grid item xs={12} textAlign={'center'} style={{ marginTop: 20 }}>
         <Button onClick={handleLogin} variant="outlined" disabled={login === '' || password === ''}>
